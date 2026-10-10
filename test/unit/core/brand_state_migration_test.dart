@@ -15,7 +15,7 @@ void main() {
 
   test('appearance migration preserves old data and uses new writes', () async {
     final legacy =
-        File('${directory.path}/${BrandStateFiles.legacyAppearance}');
+        File('${directory.path}/retired${BrandStateFiles.legacyAppearance}');
     await legacy.writeAsString('{"language":"ar","theme":"light"}');
     final original = await legacy.readAsBytes();
     final store = FileUiPreferenceStore(directory: directory);
@@ -24,9 +24,9 @@ void main() {
     expect(await store.read(), {'language': 'en', 'theme': 'system'});
     expect(await legacy.readAsBytes(), original);
     expect(
-        await File('${directory.path}/dramamei_ui_preferences_v1.json')
-            .exists(),
-        isTrue,);
+      await File('${directory.path}/dramamei_ui_preferences_v1.json').exists(),
+      isTrue,
+    );
   });
 
   test('fictional demo migration retains wallet and progress without merging',
@@ -36,7 +36,8 @@ void main() {
       'progress': {'e3': 12},
       'entitlements': ['e3'],
     };
-    final legacy = File('${directory.path}/${BrandStateFiles.legacyDemo}');
+    final legacy =
+        File('${directory.path}/retired${BrandStateFiles.legacyDemo}');
     await legacy.writeAsString(jsonEncode(value));
     final store = FileDemoStateStore(directory: directory);
     expect(await store.read(), value);
@@ -54,21 +55,39 @@ void main() {
   test('failed copy still reads valid legacy appearance and leaves it intact',
       () async {
     final legacy =
-        File('${directory.path}/${BrandStateFiles.legacyAppearance}');
+        File('${directory.path}/retired${BrandStateFiles.legacyAppearance}');
     await legacy.writeAsString('{"language":"ar"}');
     await Directory('${directory.path}/dramamei_ui_preferences_v1.json')
         .create();
-    expect(await FileUiPreferenceStore(directory: directory).read(),
-        {'language': 'ar'},);
+    expect(
+      await FileUiPreferenceStore(directory: directory).read(),
+      {'language': 'ar'},
+    );
     expect(await legacy.readAsString(), '{"language":"ar"}');
   });
 
   test('corrupt new state never restores an older wallet over it', () async {
-    await File('${directory.path}/${BrandStateFiles.legacyDemo}')
+    await File('${directory.path}/retired${BrandStateFiles.legacyDemo}')
         .writeAsString('{"coins":999}');
     await File('${directory.path}/dramamei_fictional_demo_v1.json')
         .writeAsString('corrupt');
     expect(
-        FileDemoStateStore(directory: directory).read(), throwsFormatException,);
+      FileDemoStateStore(directory: directory).read(),
+      throwsFormatException,
+    );
+  });
+
+  test('ambiguous previous files are preserved without importing a wallet',
+      () async {
+    for (final prefix in ['retired', 'other']) {
+      await File('${directory.path}/$prefix${BrandStateFiles.legacyDemo}')
+          .writeAsString('{"coins":999}');
+    }
+    expect(FileDemoStateStore(directory: directory).read(), throwsStateError);
+    expect(await directory.list().length, 2);
+    expect(
+        await File('${directory.path}/dramamei_fictional_demo_v1.json')
+            .exists(),
+        isFalse,);
   });
 }

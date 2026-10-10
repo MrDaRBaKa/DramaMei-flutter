@@ -13,7 +13,7 @@ let failedStage;
  const fixtureFile=path.resolve(root,process.env.LOCAL_FIXTURE_FILE || 'build/phase2c-local-fixture.json');
  assert(path.dirname(fixtureFile)===path.join(root,'build') && /^phase2c-local-fixture(?:-\d+)?\.json$/.test(path.basename(fixtureFile)));
  const fixture=JSON.parse(fs.readFileSync(fixtureFile,'utf8'));
- assert(/^phase2c-\d+@(?:dramamei|shortigo)\.invalid$/.test(fixture.FIXTURE_EMAIL));
+ assert(/^phase2c-\d+@dramamei\.invalid$/.test(fixture.FIXTURE_EMAIL));
  assert(/^\d+$/.test(fixture.FIXTURE_SERIES));
  const series=await fetch(base+'/api/v1/series/'+fixture.FIXTURE_SERIES).then(r=>r.json());
  assert.equal(series.data.title,fixture.FIXTURE_TITLE);

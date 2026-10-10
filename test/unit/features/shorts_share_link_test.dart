@@ -4,7 +4,11 @@ import 'package:dramamei/features/shorts/application/shorts_share_link.dart';
 void main() {
   test('share text does not invent a public playback link', () {
     final text = shortShareText(
-        seriesTitle: 'A / B', episodeOrder: 1, seriesId: 's1', episodeId: 'e1',);
+      seriesTitle: 'A / B',
+      episodeOrder: 1,
+      seriesId: 's1',
+      episodeId: 'e1',
+    );
     expect(text, contains('A / B'));
     expect(text, isNot(contains('https://')));
     expect(text, isNot(contains('http://')));
@@ -21,7 +25,8 @@ void main() {
     expect(text, contains('Save Me'));
     expect(text, contains('EP.7'));
     expect(text, contains('DramaMei'));
-    expect(text, isNot(contains('shortigo.app')));
+    expect(text, isNot(contains('https://')));
+    expect(text, isNot(contains('http://')));
   });
 
   test('Arabic share text uses the Arabic brand', () {

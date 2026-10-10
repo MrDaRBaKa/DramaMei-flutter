@@ -25,8 +25,11 @@ class FileUiPreferenceStore implements UiPreferenceStore {
       );
   @override
   Future<Map<String, dynamic>?> read() async {
-    return BrandStateFiles.read(await _directory(),
-        'dramamei_ui_preferences_v1.json', BrandStateFiles.legacyAppearance,);
+    return BrandStateFiles.read(
+      await _directory(),
+      'dramamei_ui_preferences_v1.json',
+      BrandStateFiles.legacyAppearance,
+    );
   }
 
   @override

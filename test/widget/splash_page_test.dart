@@ -23,6 +23,6 @@ void main() {
     expect((image.image as AssetImage).assetName, BrandAssets.splashLogo);
     expect(image.semanticLabel, 'DramaMei. Short Dramas, Big Emotions');
     expect(find.byIcon(Icons.play_arrow_rounded), findsNothing);
-    expect(find.text('ShortiGo'), findsNothing);
+    expect(find.text('RetiredBrand'), findsNothing);
   });
 }

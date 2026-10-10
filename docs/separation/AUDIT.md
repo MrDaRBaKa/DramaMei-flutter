@@ -1,6 +1,6 @@
 # Separation audit and provenance
 
-Snapshot date: 10 October 2026. The original working project at `Desktop/ShortiGo` remains intact, including its uncommitted cleanup/rebranding work, ignored development environments/data and protected files. The original HEAD was `7756c9cff0e02e485cc4d160491e1486882ab369` on `feature/dramamei-rebranding`. No staging, commit, branch reset or deletion was performed there for separation.
+Snapshot date: 10 October 2026. The original working project in the retired monorepo (identified by the original HEAD below) remains intact, including its uncommitted cleanup/rebranding work, ignored development environments/data and protected files. The original HEAD was `7756c9cff0e02e485cc4d160491e1486882ab369` on `feature/dramamei-rebranding`. No staging, commit, branch reset or deletion was performed there for separation.
 
 The Laravel application was active under `backend/`, with Blade administration in `resources/views/admin` and the same authenticated `/api/v1` services/database. The old React `admin/`, Firebase Functions, Hosting and worker were already retired by the separately authorized A/B/C cleanup; they are retained in original Git history and were not needed or resurrected here. Resolved Dart/Android dependencies and Laravel have no Firebase runtime integration. The inherited iOS native lockfile still needs the explicitly documented macOS reconciliation.
 
@@ -17,3 +17,5 @@ The separate DramaMei-Streaming-Server was inspected read-only for its existing 
 The preserved original HEAD lineage has 122 commits; all original refs together contain 144 commits. The local bundle retains all refs, not only the current branch.
 
 FILE-INVENTORY.csv hashes the reviewed Git index bytes, excluding its own self-referential hash. Git normalizes first-party text to LF; exact licensed notice files are marked -text. The only whitespace-check exemption applies to unchanged upstream license snapshots, whose original trailing whitespace is retained rather than altering their text. All first-party staged changes remain subject to git diff --cached --check.
+
+Brand cleanup: the foundation migration destination now uses DramaMei. Existing databases require metadata reconciliation before migration, without rerunning the schema. The sole retired foundation source path in SOURCE-MAP.csv is represented by a descriptive label with its unchanged original SHA-256; its historical path remains recoverable from preserved Git history. FILE-INVENTORY.csv remains the separation snapshot except for this destination rename. Current edits are recorded in docs/BRAND-CLEANUP.md.

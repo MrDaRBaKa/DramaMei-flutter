@@ -23,8 +23,11 @@ class FileDemoStateStore implements DemoStateStore {
       );
   @override
   Future<Map<String, dynamic>?> read() async {
-    return BrandStateFiles.read(await _directory(),
-        'dramamei_fictional_demo_v1.json', BrandStateFiles.legacyDemo,);
+    return BrandStateFiles.read(
+      await _directory(),
+      'dramamei_fictional_demo_v1.json',
+      BrandStateFiles.legacyDemo,
+    );
   }
 
   @override
