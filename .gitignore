@@ -1,0 +1,45 @@
+# Flutter / Dart generated state.
+.dart_tool/
+.packages
+.flutter-plugins
+.flutter-plugins-dependencies
+build/
+coverage/
+.pub-cache/
+.pub/
+# Local tooling and editor state.
+.local-tooling/
+.idea/
+.vscode/
+*.iml
+node_modules/
+.DS_Store
+# Android secrets, machine configuration and builds.
+android/local.properties
+android/key.properties
+*.jks
+*.keystore
+android/.gradle/
+android/captures/
+android/app/debug/
+android/app/profile/
+android/app/release/
+# iOS generated dependencies and signing.
+ios/Pods/
+ios/.symlinks/
+ios/Flutter/ephemeral/
+ios/Flutter/Generated.xcconfig
+ios/Flutter/flutter_export_environment.sh
+ios/Runner/GeneratedPluginRegistrant.*
+*.mobileprovision
+*.p12
+*.pfx
+*.pem
+# Private API configuration/fixtures; only safe examples belong in Git.
+.env
+.env.*
+!*.example
+/auth.json
+dart_defines.local*.json
+dart_defines.production.json
+/docs/**/screenshots/

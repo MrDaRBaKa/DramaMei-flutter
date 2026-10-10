@@ -1,0 +1,12 @@
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.mp4 binary
+*.bat text eol=crlf
+
+# Preserve exact upstream notice bytes, including their existing whitespace.
+docs/rebranding/licenses/*.txt -text -whitespace
+LICENSE.md -text
+LARAVEL-SKELETON-LICENSE.md -text
+public/admin-assets/vendor/BOOTSTRAP-LICENSE.txt -text
+public/admin-assets/vendor/icons/LICENSE.txt -text

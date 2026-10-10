@@ -1,0 +1,19 @@
+# Separation audit and provenance
+
+Snapshot date: 10 October 2026. The original working project at `Desktop/ShortiGo` remains intact, including its uncommitted cleanup/rebranding work, ignored development environments/data and protected files. The original HEAD was `7756c9cff0e02e485cc4d160491e1486882ab369` on `feature/dramamei-rebranding`. No staging, commit, branch reset or deletion was performed there for separation.
+
+The Laravel application was active under `backend/`, with Blade administration in `resources/views/admin` and the same authenticated `/api/v1` services/database. The old React `admin/`, Firebase Functions, Hosting and worker were already retired by the separately authorized A/B/C cleanup; they are retained in original Git history and were not needed or resurrected here. Resolved Dart/Android dependencies and Laravel have no Firebase runtime integration. The inherited iOS native lockfile still needs the explicitly documented macOS reconciliation.
+
+Ownership split: Laravel `app/bootstrap/config/database/lang/public/resources/routes/storage/tests`, Composer manifests and backend-only tools belong to DramaMei-Admin, directly at its root. Flutter `lib/android/ios/assets/test/integration_test`, SDK configuration, dependency lockfile, native identity and mobile tools belong to DramaMei-flutter. Root legal notices were preserved in both; Laravel skeleton MIT was separately preserved without replacing first-party terms.
+
+`SOURCE-MAP.csv` records original relative paths and their SHA-256 at copying time, before the documented target-only path/configuration edits. The original copy audit recorded 185 backend and 293 mobile files (478 source mappings); additional standalone scripts, branding masters, legal snapshots, tests and documentation were added afterwards. This is provenance, not a final commit file count.
+
+Removed coupling: backend tool paths no longer require a nested `backend/`; browser test roots point to their own project; mobile branding generation never exports backend files; backend branding generation reads its own approved masters; local fixtures/credentials and captured outputs remain ignored in each project. Cross-system tests accept service URLs and explicitly supplied private fixture files, not access to the other source tree.
+
+New Git repositories start with reviewed source snapshot commits. Filtering the original combined history would also import retired service configurations and unnecessary combined history. Useful original history is instead retained locally in the untouched source repository and its ignored `build/separation-original-history.bundle` containing all refs. That bundle is not uploaded. Historical third-party inventory/license audit snapshots remain attribution evidence rather than claims that retired dependencies are shipped. Full combined history is not present in the new repositories.
+
+The separate DramaMei-Streaming-Server was inspected read-only for its existing media contract. No configuration, source, Git state or deployment there was changed. The current mobile application identifier is preserved as `com.dramamei.app`; historical migration names and compatibility reads remain where needed to protect existing data.
+
+The preserved original HEAD lineage has 122 commits; all original refs together contain 144 commits. The local bundle retains all refs, not only the current branch.
+
+FILE-INVENTORY.csv hashes the reviewed Git index bytes, excluding its own self-referential hash. Git normalizes first-party text to LF; exact licensed notice files are marked -text. The only whitespace-check exemption applies to unchanged upstream license snapshots, whose original trailing whitespace is retained rather than altering their text. All first-party staged changes remain subject to git diff --cached --check.

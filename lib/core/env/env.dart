@@ -1,0 +1,175 @@
+// Copyright (c) 2026 Mahmoud Fouda. All rights reserved.
+// Contact: mahmoud0019@gmail.com
+// First-party portions: LICENSE.md; third-party portions retain their licenses.
+
+import 'package:flutter/foundation.dart';
+import 'app_environment.dart';
+
+enum AppFlavor { dev, prod }
+
+class Env {
+  Env._({
+    required this.appEnvironment,
+    required this.flavor,
+    required this.sentryDsn,
+    required this.adMobAppIdIos,
+    required this.adMobAppIdAndroid,
+    required this.adMobRewardedUnitIdIos,
+    required this.adMobRewardedUnitIdAndroid,
+    required this.revenueCatApiKeyIos,
+    required this.revenueCatApiKeyAndroid,
+  });
+
+  final AppFlavor flavor;
+  final AppEnvironment appEnvironment;
+  final String sentryDsn;
+  final String adMobAppIdIos;
+  final String adMobAppIdAndroid;
+  final String adMobRewardedUnitIdIos;
+  final String adMobRewardedUnitIdAndroid;
+  final String revenueCatApiKeyIos;
+  final String revenueCatApiKeyAndroid;
+
+  bool get isProd => flavor == AppFlavor.prod;
+
+  static const _googleTestAdMobAppIdIos =
+      'ca-app-pub-3940256099942544~1458002511';
+  static const _googleTestAdMobAppIdAndroid =
+      'ca-app-pub-3940256099942544~3347511713';
+  static const _googleTestRewardedUnitIdIos =
+      'ca-app-pub-3940256099942544/1712485313';
+  static const _googleTestRewardedUnitIdAndroid =
+      'ca-app-pub-3940256099942544/5224354917';
+
+  @visibleForTesting
+  factory Env.fromValues({
+    AppEnvironment appEnvironment = AppEnvironment.development,
+    AppFlavor flavor = AppFlavor.dev,
+    String sentryDsn = '',
+    String adMobAppIdIos = _googleTestAdMobAppIdIos,
+    String adMobAppIdAndroid = _googleTestAdMobAppIdAndroid,
+    String adMobRewardedUnitIdIos = _googleTestRewardedUnitIdIos,
+    String adMobRewardedUnitIdAndroid = _googleTestRewardedUnitIdAndroid,
+    String revenueCatApiKeyIos = '',
+    String revenueCatApiKeyAndroid = '',
+  }) {
+    return Env._(
+      appEnvironment: appEnvironment,
+      flavor: flavor,
+      sentryDsn: sentryDsn,
+      adMobAppIdIos: adMobAppIdIos,
+      adMobAppIdAndroid: adMobAppIdAndroid,
+      adMobRewardedUnitIdIos: adMobRewardedUnitIdIos,
+      adMobRewardedUnitIdAndroid: adMobRewardedUnitIdAndroid,
+      revenueCatApiKeyIos: revenueCatApiKeyIos,
+      revenueCatApiKeyAndroid: revenueCatApiKeyAndroid,
+    );
+  }
+
+  List<String> get releaseBlockingIssues {
+    if (!isProd) {
+      return const <String>[];
+    }
+
+    final issues = <String>[];
+    if (sentryDsn.isEmpty) {
+      issues.add('SENTRY_DSN is empty.');
+    }
+    if (adMobAppIdIos.isEmpty) {
+      issues.add('ADMOB_APP_ID_IOS is empty.');
+    } else if (adMobAppIdIos == _googleTestAdMobAppIdIos) {
+      issues.add('ADMOB_APP_ID_IOS is still the Google test app ID.');
+    }
+    if (adMobAppIdAndroid.isEmpty) {
+      issues.add('ADMOB_APP_ID_ANDROID is empty.');
+    } else if (adMobAppIdAndroid == _googleTestAdMobAppIdAndroid) {
+      issues.add('ADMOB_APP_ID_ANDROID is still the Google test app ID.');
+    }
+    if (adMobRewardedUnitIdIos.isEmpty) {
+      issues.add('ADMOB_REWARDED_IOS is empty.');
+    } else if (adMobRewardedUnitIdIos == _googleTestRewardedUnitIdIos) {
+      issues.add('ADMOB_REWARDED_IOS is still the Google test ad unit ID.');
+    }
+    if (adMobRewardedUnitIdAndroid.isEmpty) {
+      issues.add('ADMOB_REWARDED_ANDROID is empty.');
+    } else if (adMobRewardedUnitIdAndroid == _googleTestRewardedUnitIdAndroid) {
+      issues.add(
+        'ADMOB_REWARDED_ANDROID is still the Google test ad unit ID.',
+      );
+    }
+    if (revenueCatApiKeyIos.isEmpty) {
+      issues.add('RC_API_KEY_IOS is empty.');
+    }
+    if (revenueCatApiKeyAndroid.isEmpty) {
+      issues.add('RC_API_KEY_ANDROID is empty.');
+    }
+    return issues;
+  }
+
+  bool get hasReleaseBlockingIssues => releaseBlockingIssues.isNotEmpty;
+
+  /// APP_ENV chooses startup; ENV is retained only for legacy adapter config.
+  factory Env.fromDefines() {
+    final selectedEnvironment = buildEnvironment;
+    if (selectedEnvironment == AppEnvironment.localDemo ||
+        selectedEnvironment == AppEnvironment.localApi) {
+      return Env.fromValues(
+        appEnvironment: selectedEnvironment,
+      );
+    }
+    const flavorStr = String.fromEnvironment('ENV', defaultValue: 'dev');
+    const flavor = flavorStr == 'prod' ? AppFlavor.prod : AppFlavor.dev;
+
+    return Env.fromValues(
+      appEnvironment: selectedEnvironment,
+      flavor: flavor,
+      sentryDsn: const String.fromEnvironment(
+        'SENTRY_DSN',
+        defaultValue: '',
+      ),
+      adMobAppIdIos: const String.fromEnvironment(
+        'ADMOB_APP_ID_IOS',
+        defaultValue: _googleTestAdMobAppIdIos,
+      ),
+      adMobAppIdAndroid: const String.fromEnvironment(
+        'ADMOB_APP_ID_ANDROID',
+        defaultValue: _googleTestAdMobAppIdAndroid,
+      ),
+      adMobRewardedUnitIdIos: const String.fromEnvironment(
+        'ADMOB_REWARDED_IOS',
+        defaultValue: _googleTestRewardedUnitIdIos,
+      ),
+      adMobRewardedUnitIdAndroid: const String.fromEnvironment(
+        'ADMOB_REWARDED_ANDROID',
+        defaultValue: _googleTestRewardedUnitIdAndroid,
+      ),
+      revenueCatApiKeyIos: const String.fromEnvironment(
+        'RC_API_KEY_IOS',
+        defaultValue: '',
+      ),
+      revenueCatApiKeyAndroid: const String.fromEnvironment(
+        'RC_API_KEY_ANDROID',
+        defaultValue: '',
+      ),
+    );
+  }
+
+  @override
+  String toString() =>
+      'Env(flavor: ${flavor.name}, mode: ${appEnvironment.name})';
+
+  @override
+  bool operator ==(Object other) =>
+      other is Env &&
+      other.flavor == flavor &&
+      other.appEnvironment == appEnvironment;
+
+  @override
+  int get hashCode => Object.hash(flavor, appEnvironment);
+}
+
+/// Global singleton; initialized in main().
+late final Env env;
+
+@visibleForTesting
+Env debugEnv = Env.fromDefines();

@@ -1,0 +1,70 @@
+platform :ios, '13.0'
+
+# CocoaPods analytics sends network stats synchronously affecting flutter build latency.
+ENV['COCOAPODS_DISABLE_STATS'] = 'true'
+
+project 'Runner', {
+  'Debug' => :debug,
+  'Profile' => :release,
+  'Release' => :release,
+}
+
+def flutter_root
+  generated_xcode_build_settings_path = File.expand_path(File.join('..', 'Flutter', 'Generated.xcconfig'), __FILE__)
+  unless File.exist?(generated_xcode_build_settings_path)
+    raise "#{generated_xcode_build_settings_path} must exist. If you're running pod install manually, make sure flutter pub get is executed first"
+  end
+
+  File.foreach(generated_xcode_build_settings_path) do |line|
+    matches = line.match(/FLUTTER_ROOT\=(.*)/)
+    return matches[1].strip if matches
+  end
+  raise "FLUTTER_ROOT not found in #{generated_xcode_build_settings_path}. Try deleting Generated.xcconfig, then run flutter pub get"
+end
+
+require File.expand_path(File.join('packages', 'flutter_tools', 'bin', 'podhelper'), flutter_root)
+
+# Sync ios/Flutter/AdMob.xcconfig from --dart-define ADMOB_APP_ID_IOS when present.
+def sync_admob_xcconfig
+  require 'base64'
+  default_ios_app_id = 'ca-app-pub-3940256099942544~1458002511'
+  admob_id = default_ios_app_id
+  generated = File.expand_path('Flutter/Generated.xcconfig', __dir__)
+  if File.exist?(generated)
+    File.foreach(generated) do |line|
+      next unless line.start_with?('DART_DEFINES=')
+      defines = line.split('=', 2)[1].strip
+      defines.split(',').each do |encoded|
+        next if encoded.empty?
+        decoded = Base64.decode64(encoded)
+        key, value = decoded.split('=', 2)
+        admob_id = value if key == 'ADMOB_APP_ID_IOS' && !value.to_s.empty?
+      end
+      break
+    end
+  end
+  xcconfig_path = File.expand_path('Flutter/AdMob.xcconfig', __dir__)
+  File.write(
+    xcconfig_path,
+    "// Synced from dart-defines by Podfile\nADMOB_APP_ID_IOS=#{admob_id}\n",
+  )
+end
+
+sync_admob_xcconfig
+
+flutter_ios_podfile_setup
+
+target 'Runner' do
+  use_frameworks!
+
+  flutter_install_all_ios_pods File.dirname(File.realpath(__FILE__))
+  target 'RunnerTests' do
+    inherit! :search_paths
+  end
+end
+
+post_install do |installer|
+  installer.pods_project.targets.each do |target|
+    flutter_additional_ios_build_settings(target)
+  end
+end

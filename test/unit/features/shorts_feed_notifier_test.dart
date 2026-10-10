@@ -1,0 +1,125 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:dramamei/core/providers.dart';
+import 'package:dramamei/domain/entities/category.dart';
+import 'package:dramamei/domain/entities/episode.dart';
+import 'package:dramamei/domain/entities/series.dart';
+import 'package:dramamei/domain/interfaces/episode_repository.dart';
+import 'package:dramamei/domain/interfaces/series_repository.dart';
+import 'package:dramamei/features/shorts/application/shorts_feed_notifier.dart';
+
+void main() {
+  test('shorts feed includes all open For You episodes newest first', () async {
+    final container = ProviderContainer(
+      overrides: [
+        currentAppUserDocProvider.overrideWith((_) => Stream.value(null)),
+        seriesRepositoryProvider.overrideWithValue(
+          _FakeSeriesRepository([
+            _series('s1'),
+            _series('s2'),
+          ]),
+        ),
+        episodeRepositoryProvider.overrideWithValue(
+          _FakeEpisodeRepository({
+            's1': [
+              _episode('s1_e1', 's1', 1),
+              _episode('s1_e2', 's1', 2),
+              _episode('s1_e3', 's1', 3),
+              _episode('s1_e4', 's1', 4),
+              _episode('s1_e5', 's1', 5),
+            ],
+            's2': [
+              _episode('s2_e1', 's2', 1),
+              _episode('s2_e2', 's2', 2),
+              _episode('s2_e3', 's2', 3, bonusUnlockCost: 60),
+            ],
+          }),
+        ),
+      ],
+    );
+    addTearDown(container.dispose);
+
+    final state = await container.read(shortsFeedNotifierProvider.future);
+
+    expect(state.episodes.map((episode) => episode.id), [
+      's1_e5',
+      's1_e4',
+      's2_e3',
+      's1_e3',
+      's2_e2',
+      's1_e2',
+      's2_e1',
+      's1_e1',
+    ]);
+  });
+}
+
+class _FakeSeriesRepository implements SeriesRepository {
+  const _FakeSeriesRepository(this.series);
+
+  final List<Series> series;
+
+  @override
+  Future<List<Series>> forYou({int limit = 20}) async {
+    return series.take(limit).toList();
+  }
+
+  @override
+  Future<List<Series>> byCategory(Category category, {int limit = 20}) async {
+    if (category == Category.forYou) {
+      return forYou(limit: limit);
+    }
+    return const [];
+  }
+
+  @override
+  Future<Series> byId(String id) async {
+    return series.singleWhere((item) => item.id == id);
+  }
+}
+
+class _FakeEpisodeRepository implements EpisodeRepository {
+  const _FakeEpisodeRepository(this.episodesBySeriesId);
+
+  final Map<String, List<Episode>> episodesBySeriesId;
+
+  @override
+  Future<Episode> byId(String id) async {
+    return episodesBySeriesId.values
+        .expand((episodes) => episodes)
+        .singleWhere((episode) => episode.id == id);
+  }
+
+  @override
+  Future<List<Episode>> bySeriesId(String seriesId) async {
+    return episodesBySeriesId[seriesId] ?? const [];
+  }
+}
+
+Series _series(String id) {
+  return Series(
+    id: id,
+    title: 'Series $id',
+    coverUrl: 'https://example.com/$id.jpg',
+    category: Category.forYou,
+    createdAt: DateTime.utc(2026, 6, 10),
+    isPublished: true,
+  );
+}
+
+Episode _episode(
+  String id,
+  String seriesId,
+  int order, {
+  int? bonusUnlockCost,
+}) {
+  return Episode(
+    id: id,
+    seriesId: seriesId,
+    order: order,
+    videoUrl: 'https://example.com/$id.mp4',
+    thumbnailUrl: 'https://example.com/$id.jpg',
+    durationSec: 60,
+    bonusUnlockCost: bonusUnlockCost,
+  );
+}

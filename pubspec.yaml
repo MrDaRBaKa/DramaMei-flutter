@@ -1,0 +1,68 @@
+
+name: dramamei
+description: DramaMei commercial short-drama streaming application.
+publish_to: 'none'
+version: 0.1.0+3
+
+environment:
+  sdk: ">=3.4.0 <4.0.0"
+  flutter: ">=3.22.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+
+  # State / DI
+  flutter_riverpod: ^2.6.1
+  riverpod_annotation: ^2.6.1
+
+  # Routing
+  go_router: ^14.2.7
+
+  # Persisted demo state and bundled-media preparation
+  path_provider: ^2.1.4
+
+  # Models
+  freezed_annotation: ^3.1.0
+  json_annotation: ^4.9.0
+
+  # Video
+  visibility_detector: ^0.4.0+2
+  cached_network_image: ^3.4.1
+
+  # Monetization
+  google_mobile_ads: 5.1.0
+  purchases_flutter: ^10.10.1
+
+  # Observability
+  sentry_flutter: ^9.21.0
+
+  # Util
+  better_player_plus: ^1.0.8
+  share_plus: ^13.1.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  integration_test:
+    sdk: flutter
+  flutter_lints: ^4.0.0
+
+  # Codegen
+  build_runner: ^2.4.13
+  freezed: ^3.1.0
+  json_serializable: ^6.8.0
+  riverpod_generator: 2.6.5
+  custom_lint: 0.7.5
+  riverpod_lint: 2.6.5
+
+  # Mocking / testing
+  mocktail: ^1.0.4
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/branding/dramamei/logos/
+    - assets/demo/
