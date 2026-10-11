@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../../core/providers.dart';
+import '../../../bootstrap/local_api_bootstrap.dart';
 import '../../../core/error/friendly_error.dart';
 import '../../../core/l10n/app_strings.dart';
 import '../../../core/theme/app_theme.dart';
@@ -171,6 +172,18 @@ class ProfilePage extends ConsumerWidget {
                   ],
                 ),
               ),
+              if (ref.watch(isLocalApiProvider)) ...[
+                ListTile(
+                  title: const LText('Account security'),
+                  leading: const Icon(Icons.shield_outlined),
+                  onTap: () => context.push('/account/security'),
+                ),
+                ListTile(
+                  title: const LText('Subscriptions'),
+                  leading: const Icon(Icons.workspace_premium_outlined),
+                  onTap: () => context.push('/subscribe'),
+                ),
+              ],
               const SectionHeading('Watch history'),
               const DemoWatchHistory(showHeading: false),
               const SizedBox(height: 20),
@@ -218,9 +231,11 @@ class _AccountRow extends StatelessWidget {
           context.t(label),
           style: const TextStyle(fontWeight: FontWeight.w600),
         ),
-        trailing: Icon(Directionality.of(context) == TextDirection.rtl
-            ? Icons.chevron_left_rounded
-            : Icons.chevron_right_rounded,),
+        trailing: Icon(
+          Directionality.of(context) == TextDirection.rtl
+              ? Icons.chevron_left_rounded
+              : Icons.chevron_right_rounded,
+        ),
         onTap: () => context.push(route),
       );
 }

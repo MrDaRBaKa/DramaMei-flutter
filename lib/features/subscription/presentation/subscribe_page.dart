@@ -13,22 +13,14 @@ import '../../../core/providers.dart';
 import '../../../shared/widgets/error_view.dart';
 import '../../../shared/widgets/loading_view.dart';
 import '../application/subscription_notifier.dart';
+import 'api_subscription_page.dart';
 
 class SubscribePage extends ConsumerWidget {
   const SubscribePage({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    if (ref.watch(isLocalApiProvider)) {
-      return Scaffold(
-        appBar: AppBar(title: const LText('Subscriptions')),
-        body: const Center(
-          child: LText(
-            'Subscriptions and purchases are disabled in LOCAL_API.',
-          ),
-        ),
-      );
-    }
+    if (ref.watch(isLocalApiProvider)) return const ApiSubscriptionPage();
     if (ref.watch(isLocalDemoProvider)) {
       return Scaffold(
         appBar: AppBar(title: const LText('DEMO ONLY')),

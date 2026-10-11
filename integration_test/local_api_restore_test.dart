@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:dramamei/bootstrap/local_api_bootstrap.dart';
+import 'package:dramamei/core/l10n/app_strings.dart';
 import 'package:dramamei/features/auth/presentation/login_page.dart';
 import 'package:dramamei/features/discover/presentation/api_catalog_view.dart';
 import 'package:dramamei/main.dart' as app;
@@ -23,6 +24,8 @@ void main() {
       () => find.byType(ApiCatalogView).evaluate().isNotEmpty,
     );
     final context = tester.element(find.byType(ApiCatalogView));
+    final mediaTitle = context.t('Media not configured');
+    final paidLabel = context.t('Paid Coins');
     final session = ProviderScope.containerOf(context).read(apiSessionProvider);
     expect(find.byType(LoginPage), findsNothing);
     expect(session.user!.coins, 120);
@@ -34,9 +37,11 @@ void main() {
     router.go('/player/$series/$locked');
     await apiWait(
       tester,
-      () => find.text('Media not configured').evaluate().isNotEmpty,
+      () => find.text(mediaTitle).evaluate().isNotEmpty,
     );
     await session.signOut();
+    // The public player now remains available to guests; choose sign-in explicitly.
+    router.go('/login');
     await apiWait(tester, () => find.byType(LoginPage).evaluate().isNotEmpty);
     await session.signInWithEmail(
       const String.fromEnvironment('FIXTURE_EMAIL'),
@@ -50,7 +55,7 @@ void main() {
     expect(session.user!.unlockedEpisodeIds, contains(locked));
     expectIndependentComposition(tester);
     router.go('/profile');
-    await apiWait(tester, () => find.text('Paid Coins').evaluate().isNotEmpty);
+    await apiWait(tester, () => find.text(paidLabel).evaluate().isNotEmpty);
     // Deliberately keep this fixture session for the manual LOCAL_API demo.
   });
 }

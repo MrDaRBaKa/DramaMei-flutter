@@ -103,6 +103,30 @@ class FixtureTransport implements ApiTransport {
     }
     if (failRefresh && path == 'wallet') throw const ApiFailure('CONNECTIVITY');
     switch (path) {
+      case 'rewards':
+        return ok({
+          'ads_enabled': false,
+          'coins_per_ad': 0,
+          'daily_ad_limit': 0,
+          'verified_ads_today': 0,
+          'tasks': <Map<String, dynamic>>[],
+        });
+      case 'subscription-plans':
+        return ok({
+          'billing_available': false,
+          'plans': [
+            {
+              'id': 1,
+              'slug': 'monthly-vip',
+              'name_en': 'Monthly VIP',
+              'name_ar': 'Monthly VIP',
+              'price_minor': 5000,
+              'currency': 'EGP',
+              'interval_months': 1,
+              'all_paid_episodes': true,
+            }
+          ],
+        });
       case 'me':
         return ok({
           'id': 1,
@@ -304,9 +328,13 @@ void main() {
     addTearDown(container.dispose);
     expect(container.read(seriesRepositoryProvider), same(composition.series));
     expect(
-        container.read(episodeRepositoryProvider), same(composition.episodes),);
+      container.read(episodeRepositoryProvider),
+      same(composition.episodes),
+    );
     expect(
-        container.read(walletRepositoryProvider), isA<ApiWalletRepository>(),);
+      container.read(walletRepositoryProvider),
+      isA<ApiWalletRepository>(),
+    );
     expect(container.read(videoSourceProvider), isA<ApiVideoSource>());
     expect(container.read(authGatewayProvider), same(composition.session));
     expect(await container.read(iapGatewayProvider).getOfferings(), isEmpty);

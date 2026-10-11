@@ -19,7 +19,11 @@ Episode? prerequisiteFor(
   AppUser? user,
   List<Episode> episodes,
 ) {
-  if (user?.unlockedEpisodeIds.contains(target.id) ?? false) return null;
+  if ((!target.isVipLocked && !target.canUnlockWithBonus) ||
+      activeVip(user) ||
+      (user?.unlockedEpisodeIds.contains(target.id) ?? false)) {
+    return null;
+  }
   final earlier = episodes
       .where(
         (e) =>
@@ -68,8 +72,17 @@ WatchProgress? resumeFor(
   return eligible.isEmpty ? null : eligible.first;
 }
 
+bool activeVip(AppUser? user) =>
+    (user?.isVip ?? false) &&
+    (user!.vipExpiresAt == null ||
+        user.vipExpiresAt!.isAfter(DateTime.now().toUtc()));
+
 EpisodeAccessState accessFor(Episode episode, AppUser? user) {
-  if (episode.isVipLocked && !(user?.isVip ?? false)) {
+  if (user?.unlockedEpisodeIds.contains(episode.id) ?? false) {
+    return EpisodeAccessState.open;
+  }
+  if (activeVip(user)) return EpisodeAccessState.open;
+  if (episode.isVipLocked) {
     return EpisodeAccessState.vipRequired;
   }
   if (episode.canUnlockWithBonus &&

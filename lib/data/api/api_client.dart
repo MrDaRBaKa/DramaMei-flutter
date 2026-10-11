@@ -24,6 +24,16 @@ class ApiFailure implements Exception {
         'UNAUTHENTICATED' ||
         'INVALID_CREDENTIALS' =>
           'Sign in again or check your email and password.',
+        'PASSWORD_CHANGE_REQUIRED' => 'Change your password to continue.',
+        'REWARDS_DISABLED' => 'Rewards are currently unavailable.',
+        'REWARD_LIMIT_REACHED' =>
+          'The reward limit has been reached. Try again later.',
+        'TASK_NOT_ELIGIBLE' => 'Task conditions are not fulfilled.',
+        'SUBSCRIPTION_COVERS_EPISODE' =>
+          'Your active VIP already permits playback. No Coins were charged.',
+        'AD_UNAVAILABLE' => 'No ad is available right now.',
+        'BILLING_NOT_CONFIGURED' =>
+          'Payments are not configured. No charges or activation are possible.',
         'ACCOUNT_DISABLED' => 'This account is disabled.',
         'VALIDATION_ERROR' =>
           'Check the form. Registration requires a name and a 12-character password with mixed case, a number and a symbol.',

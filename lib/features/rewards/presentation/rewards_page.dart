@@ -6,7 +6,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../../bootstrap/local_api_bootstrap.dart';
-import '../../../core/providers.dart';
 import '../../../core/l10n/app_strings.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/error/friendly_error.dart';
@@ -14,70 +13,13 @@ import '../../../shared/widgets/error_view.dart';
 import '../../../shared/widgets/loading_view.dart';
 import '../../../shared/widgets/premium_widgets.dart';
 import '../application/rewards_notifier.dart';
+import 'api_rewards_page.dart';
 
 class RewardsPage extends ConsumerWidget {
   const RewardsPage({super.key});
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    if (ref.watch(isLocalApiProvider)) {
-      final user = ref.watch(currentAppUserDocProvider).valueOrNull;
-      return Scaffold(
-        appBar: AppBar(title: const BrandPageTitle('Rewards')),
-        body: ListView(
-          padding: const EdgeInsets.all(22),
-          children: [
-            Text(
-              context.t('Coin & Rewards'),
-              style: Theme.of(context).textTheme.headlineSmall,
-            ),
-            const SizedBox(height: 8),
-            Text(
-              context.t('Make time for your next story.'),
-              style: TextStyle(color: context.muted),
-            ),
-            const SizedBox(height: 22),
-            PremiumCard(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const LText('Bonus Coins'),
-                  const SizedBox(height: 8),
-                  Text(
-                    context.n(user?.bonus ?? 0),
-                    style: Theme.of(context).textTheme.headlineLarge,
-                  ),
-                ],
-              ),
-            ),
-            const SectionHeading('Daily check-in system'),
-            const NoticeCard(
-              title: 'Not available yet',
-              message: 'Real rewards require verified server approval.',
-              icon: Icons.calendar_today_outlined,
-            ),
-            const SectionHeading('Task rewards'),
-            const NoticeCard(
-              title: 'Ad rewards',
-              message: 'Unavailable in this environment',
-              icon: Icons.play_circle_outline,
-            ),
-            const SizedBox(height: 12),
-            const NoticeCard(
-              title: 'Purchases & membership',
-              message: 'Unavailable in this environment',
-              icon: Icons.workspace_premium_outlined,
-            ),
-            const SizedBox(height: 16),
-            Text(
-              context.t(
-                'Rewards, advertising and purchases are disabled in LOCAL_API.',
-              ),
-              style: TextStyle(color: context.muted),
-            ),
-          ],
-        ),
-      );
-    }
+    if (ref.watch(isLocalApiProvider)) return const ApiRewardsPage();
     final async = ref.watch(rewardsNotifierProvider);
     return Scaffold(
       appBar: AppBar(title: const BrandPageTitle('Rewards')),

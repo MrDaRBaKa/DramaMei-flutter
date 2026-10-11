@@ -156,7 +156,7 @@ class ApiVideoSource implements VideoSource {
     await api.request(
       'POST',
       'episodes/$episodeId/playback',
-      authenticated: true,
+      authenticated: api.token != null,
     );
     // Fail closed even if an unexpected server claims success: signing is future work.
     throw const ApiFailure('MEDIA_NOT_CONFIGURED', status: 503);

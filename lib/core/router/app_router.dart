@@ -7,6 +7,7 @@ import 'package:go_router/go_router.dart';
 import 'package:sentry_flutter/sentry_flutter.dart';
 
 import '../../app.dart';
+import '../../features/auth/presentation/account_security_page.dart';
 import '../../features/auth/presentation/login_page.dart';
 import '../../features/splash/presentation/splash_page.dart';
 import '../../features/discover/presentation/discover_page.dart';
@@ -30,6 +31,8 @@ String splashLoggedOutLocation = '/onboarding';
 
 GoRouter buildRouter({
   bool requireAuth = false,
+  bool allowGuestCatalog = false,
+  bool Function()? mustChangePassword,
   bool recordNavigation = true,
   bool Function()? isLoggedIn,
   Listenable? refreshListenable,
@@ -48,6 +51,17 @@ GoRouter buildRouter({
       }
 
       final loggedIn = isLoggedIn?.call() ?? false;
+      if (loggedIn && (mustChangePassword?.call() ?? false)) {
+        return state.matchedLocation == '/account/security'
+            ? null
+            : '/account/security';
+      }
+      final publicCatalog = allowGuestCatalog &&
+          (['/discover', '/shorts', '/subscribe', '/rewards']
+                  .contains(state.matchedLocation) ||
+              state.matchedLocation.startsWith('/series/') ||
+              state.matchedLocation.startsWith('/player/'));
+      if (publicCatalog) return null;
       final goingToLogin = state.matchedLocation == '/login';
       final goingToOnboarding = state.matchedLocation == '/onboarding';
       final goingToSplash = state.matchedLocation == '/splash';
@@ -68,8 +82,13 @@ GoRouter buildRouter({
     },
     routes: [
       GoRoute(
-          path: '/about',
-          builder: (_, __) => const LocalDemoFrame(child: AboutPage()),),
+        path: '/account/security',
+        builder: (_, __) => const AccountSecurityPage(),
+      ),
+      GoRoute(
+        path: '/about',
+        builder: (_, __) => const LocalDemoFrame(child: AboutPage()),
+      ),
       GoRoute(
         path: '/settings',
         builder: (_, __) => const LocalDemoFrame(child: SettingsPage()),

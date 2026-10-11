@@ -32,6 +32,8 @@ class ApiSession extends ChangeNotifier implements AuthGateway {
   Future<void> _refreshes = Future.value();
   DateTime? _expires;
   int _epoch = 0;
+  bool mustChangePassword = false;
+  bool emailVerified = false;
   AppUser? user;
   List<Transaction> transactions = [];
   Map<String, ApiLedgerEntry> ledgerDetails = {};
@@ -100,6 +102,8 @@ class ApiSession extends ChangeNotifier implements AuthGateway {
     ++_epoch;
     api.token = null;
     user = null;
+    mustChangePassword = false;
+    emailVerified = false;
     _expires = null;
     transactions = [];
     ledgerDetails = {};
@@ -123,15 +127,34 @@ class ApiSession extends ChangeNotifier implements AuthGateway {
   }
 
   Future<void> _loadSnapshot(int epoch) async {
+    final me = await api.request('GET', 'me', authenticated: true);
+    final profile = apiMap(me['data']);
+    if (epoch != _epoch || api.token == null) {
+      throw const ApiFailure('CANCELLED');
+    }
+    mustChangePassword = profile['must_change_password'] == true;
+    emailVerified = profile['email_verified'] == true;
+    if (mustChangePassword) {
+      user = AppUser(
+        id: '${profile['id']}',
+        email: profile['email'] as String,
+        displayName: profile['name'] as String,
+        createdAt: apiTimestamp(profile['created_at'] as String),
+      );
+      transactions = [];
+      ledgerDetails = {};
+      history = [];
+      _publish();
+      return;
+    }
     final results = await Future.wait([
-      api.request('GET', 'me', authenticated: true),
+      Future.value(me),
       api.request('GET', 'wallet', authenticated: true),
       api.all('favorites'),
       api.all('entitlements'),
       api.all('wallet/transactions'),
       api.all('watch-progress'),
     ]);
-    final profile = apiMap((results[0] as Map)['data']);
     final wallet = apiMap((results[1] as Map)['data']);
     final favorites = results[2] as List<Map<String, dynamic>>;
     final owned = results[3] as List<Map<String, dynamic>>;
@@ -161,6 +184,9 @@ class ApiSession extends ChangeNotifier implements AuthGateway {
       email: profile['email'] as String,
       displayName: profile['name'] as String,
       createdAt: apiTimestamp(profile['created_at'] as String),
+      isVip: profile['is_vip'] == true,
+      vipExpiresAt:
+          DateTime.tryParse(profile['vip_expires_at'] as String? ?? ''),
       coins: wallet['paid_coins'] as int,
       bonus: wallet['bonus_coins'] as int,
       favoriteSeriesIds: favorites.map((r) => '${r['id']}').toList(),
@@ -177,6 +203,7 @@ class ApiSession extends ChangeNotifier implements AuthGateway {
             type: switch (r['type']) {
               'episode_unlock' => TxType.spend,
               'refund' => TxType.refund,
+              'ad_reward' || 'task_reward' => TxType.adReward,
               _ => TxType.purchase
             },
             coinsDelta: r['paid_delta'] as int,
@@ -288,11 +315,33 @@ class ApiSession extends ChangeNotifier implements AuthGateway {
   Future<AuthSession?> signInWithGoogle() async =>
       throw const ApiFailure('UNSUPPORTED');
   @override
-  Future<void> sendPasswordReset(String email) async =>
-      throw const ApiFailure('UNSUPPORTED');
+  Future<void> sendPasswordReset(String email) async {
+    await api.request('POST', 'auth/forgot-password', body: {'email': email});
+  }
+
   @override
-  Future<void> sendEmailVerification() async =>
-      throw const ApiFailure('UNSUPPORTED');
+  Future<void> sendEmailVerification() async {
+    await api.request('POST', 'account/verification', authenticated: true);
+  }
+
+  Future<void> changePassword(
+    String current,
+    String password,
+    String confirmation,
+  ) async {
+    await api.request(
+      'POST',
+      'account/password',
+      authenticated: true,
+      body: {
+        'current_password': current,
+        'password': password,
+        'password_confirmation': confirmation,
+      },
+    );
+    await invalidate();
+  }
+
   @override
   Future<void> deleteCurrentUser() async =>
       throw const ApiFailure('UNSUPPORTED');

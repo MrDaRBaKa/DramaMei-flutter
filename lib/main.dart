@@ -83,6 +83,8 @@ class _LocalApiStartupState extends State<LocalApiStartup> {
     _overrides = widget.composition.overrides;
     _router = buildRouter(
       requireAuth: true,
+      allowGuestCatalog: true,
+      mustChangePassword: () => widget.composition.session.mustChangePassword,
       recordNavigation: false,
       isLoggedIn: () => widget.composition.session.currentUser != null,
       loggedOutLocation: '/login',

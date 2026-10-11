@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../../core/providers.dart';
+import '../../../bootstrap/local_api_bootstrap.dart';
 import '../../../core/error/friendly_error.dart';
 import '../../../core/l10n/app_strings.dart';
 import '../../../core/theme/app_theme.dart';
@@ -154,6 +155,17 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                     : LText(_register ? 'Create account' : 'Sign in'),
               ),
               const SizedBox(height: 12),
+              if (ref.watch(isLocalApiProvider)) ...[
+                TextButton(
+                  onPressed:
+                      state.isLoading ? null : () => context.go('/discover'),
+                  child: const LText('Continue as guest'),
+                ),
+                TextButton(
+                  onPressed: state.isLoading ? null : _reset,
+                  child: const LText('Forgot password'),
+                ),
+              ],
               TextButton(
                 onPressed: state.isLoading
                     ? null
@@ -168,6 +180,29 @@ class _LoginPageState extends ConsumerState<LoginPage> {
         ),
       ),
     );
+  }
+
+  Future<void> _reset() async {
+    try {
+      await ref.read(apiSessionProvider).sendPasswordReset(_email.text.trim());
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              context.t(
+                'If the account exists, a secure reset link will be emailed.',
+              ),
+            ),
+          ),
+        );
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(context.t(friendlyErrorFor(e).message))),
+        );
+      }
+    }
   }
 
   Future<void> _submit() async {
