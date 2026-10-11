@@ -18,6 +18,13 @@ class FriendlyError {
 
 FriendlyError friendlyErrorFor(Object e) {
   if (e is ApiFailure) {
+    if (e.code == 'TASK_UNAVAILABLE') {
+      return FriendlyError(
+        title: 'Task unavailable',
+        message: 'This task is no longer available. Refresh your rewards.',
+        cause: e,
+      );
+    }
     return FriendlyError(
         title: e.code == 'MEDIA_NOT_CONFIGURED'
             ? 'Media not configured'

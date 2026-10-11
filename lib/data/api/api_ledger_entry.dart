@@ -17,6 +17,8 @@ class ApiLedgerEntry {
         'episode_unlock' => 'Episode unlocked',
         'development_credit' => 'Development fixture credit',
         'refund' => 'Refund',
+        'task_reward' => 'Task reward',
+        'ad_reward' => 'Rewarded ad',
         _ => 'Wallet transaction'
       };
   String get deltaLabel =>

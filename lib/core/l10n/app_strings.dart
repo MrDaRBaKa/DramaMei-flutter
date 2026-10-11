@@ -88,6 +88,15 @@ class LText extends StatelessWidget {
 }
 
 const arabicMessages = <String, String>{
+  'Daily check-in renews each day. Other tasks are claimed once.': 'تتجدد مكافأة الحضور كل يوم. باقي المهام تُستلم مرة واحدة.',
+  'Check in once per day. Resets at platform midnight.': 'سجّل حضورك مرة يوميًا. تتجدد المكافأة عند منتصف الليل بتوقيت المنصة.',
+  'Verify your email address, then claim your Coins.': 'أكّد بريدك الإلكتروني ثم استلم العملات.',
+  'Add {count} published dramas to My List, then claim.': 'أضف {count} من المسلسلات المنشورة إلى قائمتي ثم استلم المكافأة.',
+  'Complete the task conditions, then claim your Coins.': 'أكمل شروط المهمة ثم استلم العملات.',
+  'Complete the conditions to unlock this reward.': 'أكمل الشروط لتصبح المكافأة متاحة.',
+  'This task is no longer available. Refresh your rewards.': 'هذه المهمة لم تعد متاحة. حدّث صفحة المكافآت.',
+  'Task unavailable': 'المهمة غير متاحة',
+  'Task reward': 'مكافأة مهمة',
   'Continue as guest': 'المتابعة كضيف',
   'Forgot password': 'نسيت كلمة المرور',
   'If the account exists, a secure reset link will be emailed.': 'إذا كان الحساب موجودًا، سيُرسل رابط آمن لإعادة تعيين كلمة المرور.',

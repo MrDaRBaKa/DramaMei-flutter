@@ -10,6 +10,7 @@ import '../../../core/error/friendly_error.dart';
 import '../../../data/api/api_business.dart';
 import '../../../data/api/api_client.dart';
 import '../../../shared/widgets/premium_widgets.dart';
+import 'task_description.dart';
 
 class ApiRewardsPage extends ConsumerStatefulWidget {
   const ApiRewardsPage({super.key});
@@ -21,6 +22,19 @@ class _ApiRewardsPageState extends ConsumerState<ApiRewardsPage> {
   Future<Map<String, dynamic>>? _request;
   bool _busy = false;
   ApiBusiness get business => ApiBusiness(ref.read(apiSessionProvider));
+  String _taskSubtitle(Map<String, dynamic> task) {
+    final lines = <String>[
+      '${context.n(task['bonus_coins'] as int)} ${context.t('Bonus Coins')}',
+      context.t(taskDescription(task), {'count': task['threshold'] as int? ?? 1}),
+    ];
+    if (task['kind'] == 'favorites_threshold' && task['progress'] is int) {
+      lines.add('${context.n(task['progress'] as int)}/${context.n(task['threshold'] as int)}');
+    }
+    if (task['claimed'] != true && task['eligible'] != true) {
+      lines.add(context.t('Complete the conditions to unlock this reward.'));
+    }
+    return lines.join('\n');
+  }
   Future<void> _act(Future<void> Function() action) async {
     setState(() => _busy = true);
     try {
@@ -134,7 +148,9 @@ class _ApiRewardsPageState extends ConsumerState<ApiRewardsPage> {
                   ),
                 ],
                 const SectionHeading('Task rewards'),
-                const LText('Each eligible task can be claimed once.'),
+                const LText(
+                  'Daily check-in renews each day. Other tasks are claimed once.',
+                ),
                 if (tasks.isEmpty)
                   const NoticeCard(
                     title: 'Not available yet',
@@ -147,15 +163,22 @@ class _ApiRewardsPageState extends ConsumerState<ApiRewardsPage> {
                         task[context.strings.arabic ? 'title_ar' : 'title_en']
                             as String,
                       ),
-                      subtitle: Text(
-                        '${context.n(task['bonus_coins'] as int)} ${context.t('Bonus Coins')}',
-                      ),
+                      subtitle: Text(_taskSubtitle(task)),
                       trailing: TextButton(
                         onPressed: !_busy &&
                                 task['eligible'] == true &&
                                 task['claimed'] != true
                             ? () => _act(
-                                  () => business.claim(task['id'] as int),
+                                  () async {
+                                    await business.claim(task['id'] as int);
+                                    if (context.mounted) {
+                                      ScaffoldMessenger.of(context).showSnackBar(
+                                        SnackBar(
+                                          content: Text(context.t('Reward verified')),
+                                        ),
+                                      );
+                                    }
+                                  },
                                 )
                             : null,
                         child: LText(
